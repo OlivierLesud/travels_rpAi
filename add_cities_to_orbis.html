@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Ajouter une ville à ORBIS</title>
+  <style>
+    body {
+      font-family: system-ui, Arial, sans-serif;
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.4;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 25px 0;
+      padding: 18px;
+      background: #f3f3f3;
+      border-radius: 10px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    input,
+    select,
+    button,
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px;
+      font-size: 15px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .muted {
+      color: #777;
+    }
+
+    .ok {
+      background: #eef7ee;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .error {
+      background: #ffecec;
+      color: #8a0000;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .result-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .result-btn {
+      text-align: left;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 10px;
+      cursor: pointer;
+      font-weight: 400;
+    }
+
+    .result-btn:hover {
+      background: #eef3ff;
+    }
+
+    .small {
+      font-size: 13px;
+      color: #666;
+    }
+
+    pre {
+      background: #111;
+      color: #eee;
+      padding: 15px;
+      border-radius: 10px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 760px) {
+      form,
+      .search-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<h1>Ajouter une ville à ORBIS</h1>
+
+<p class="muted">
+  Entrez un nom de ville moderne, cliquez sur <strong>Go</strong>, puis choisissez un résultat.
+  Le formulaire sera rempli automatiquement.
+</p>
+
+<form id="cityForm">
+
+  <div class="full search-row">
+    <div>
+      <label for="searchCity">Nom de ville à rechercher</label>
+      <input id="searchCity" value="Avignon" placeholder="Ex : Avignon, Carcassonne, Perpignan...">
+    </div>
+
+    <div>
+      <label>&nbsp;</label>
+      <button type="button" id="goBtn">Go</button>
+    </div>
+  </div>
+
+  <div class="full" id="geocodeResultsWrap" style="display:none;">
+    <label>Choisissez la ville</label>
+    <div id="geocodeResults" class="result-list"></div>
+  </div>
+  <div class="full">
+    <button type="submit">Ajouter la ville dans les fichiers custom</button>
+  </div>
+
+  <div>
+    <label for="cityName">Nom moderne</label>
+    <input id="cityName" value="">
+  </div>
+
+  <div>
+    <label for="latinName">Nom antique / ORBIS à créer</label>
+    <input id="latinName" value="">
+  </div>
+
+  <div>
+    <label for="province">Province</label>
+    <input id="province" value="">
+  </div>
+
+  <div>
+    <label for="modernCountry">Pays moderne</label>
+    <input id="modernCountry" value="">
+  </div>
+
+  <div>
+    <label for="lat">Latitude</label>
+    <input id="lat" value="">
+  </div>
+
+  <div>
+    <label for="lon">Longitude</label>
+    <input id="lon" value="">
+  </div>
+
+  <div>
+    <label for="rank">Rank ORBIS</label>
+    <input id="rank" type="number" value="70">
+  </div>
+
+  <div>
+    <label for="connections">Nombre de connexions proches</label>
+    <input id="connections" type="number" value="3" min="1" max="8">
+  </div>
+
+  <div>
+    <label for="kmPerDay">Vitesse estimée pour les liaisons ajoutées</label>
+    <input id="kmPerDay" type="number" value="40" min="5" max="100">
+  </div>
+
+  <div>
+    <label for="lang">Langue principale des alias</label>
+    <select id="lang">
+      <option value="fr" selected>Français</option>
+      <option value="en">English</option>
+      <option value="de">Deutsch</option>
+      <option value="es">Español</option>
+      <option value="it">Italiano</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="aliasFr">Nom français</label>
+    <input id="aliasFr" value="">
+  </div>
+
+  <div>
+    <label for="aliasEn">Nom anglais</label>
+    <input id="aliasEn" value="">
+  </div>
+
+  <div>
+    <label for="aliasDe">Nom allemand</label>
+    <input id="aliasDe" value="">
+  </div>
+
+  <div>
+    <label for="aliasEs">Nom espagnol</label>
+    <input id="aliasEs" value="">
+  </div>
+
+  <div>
+    <label for="aliasIt">Nom italien</label>
+    <input id="aliasIt" value="">
+  </div>
+
+  
+</form>
+
+<div id="status" class="muted">En attente.</div>
+
+<h2>Résultat</h2>
+<pre id="result">Aucun résultat pour l’instant.</pre>
+
+<script>
+const form = document.getElementById('cityForm');
+const statusEl = document.getElementById('status');
+const resultEl = document.getElementById('result');
+const goBtn = document.getElementById('goBtn');
+const geocodeResultsWrap = document.getElementById('geocodeResultsWrap');
+const geocodeResults = document.getElementById('geocodeResults');
+
+const provinceByCountry = {
+  France: 'Gallia',
+  Italy: 'Italia',
+  Spain: 'Hispania',
+  Portugal: 'Lusitania',
+  Germany: 'Germania',
+  Switzerland: 'Helvetia',
+  Austria: 'Noricum',
+  Greece: 'Achaia',
+  Turkey: 'Asia',
+  Egypt: 'Aegyptus',
+  Tunisia: 'Africa Proconsularis',
+  Algeria: 'Mauretania / Numidia',
+  Morocco: 'Mauretania Tingitana',
+  Libya: 'Africa',
+  Syria: 'Syria',
+  Lebanon: 'Syria',
+  Israel: 'Iudaea',
+  Jordan: 'Arabia Petraea',
+  'United Kingdom': 'Britannia',
+  Netherlands: 'Germania Inferior',
+  Belgium: 'Gallia Belgica',
+  Croatia: 'Dalmatia',
+  Serbia: 'Moesia',
+  Bulgaria: 'Thracia',
+  Romania: 'Dacia'
+};
+
+goBtn.addEventListener('click', geocodeCity);
+
+document.getElementById('searchCity').addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    geocodeCity();
+  }
+});
+
+async function geocodeCity() {
+  const cityName = document.getElementById('searchCity').value.trim();
+
+  if (!cityName) {
+    alert('Entrez un nom de ville.');
+    return;
+  }
+
+  statusEl.textContent = 'Géocodage en cours...';
+  resultEl.textContent = '';
+  geocodeResults.innerHTML = '';
+  geocodeResultsWrap.style.display = 'none';
+
+  const url = 'https://nominatim.openstreetmap.org/search?' + new URLSearchParams({
+    format: 'json',
+    addressdetails: '1',
+    namedetails: '1',
+    limit: '8',
+    q: cityName
+  }).toString();
+
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (!Array.isArray(data) || data.length === 0) {
+      statusEl.textContent = 'Aucun résultat de géocodage.';
+      resultEl.textContent = 'Aucun résultat trouvé pour : ' + cityName;
+      return;
+    }
+
+    geocodeResultsWrap.style.display = 'block';
+
+    data.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'result-btn';
+
+      const displayName = item.display_name || '';
+      const lat = item.lat || '';
+      const lon = item.lon || '';
+      const country = item.address?.country || '';
+      const city =
+        item.address?.city ||
+        item.address?.town ||
+        item.address?.village ||
+        item.address?.municipality ||
+        item.name ||
+        cityName;
+
+      btn.innerHTML = `
+        <strong>${escapeHtml(city)}</strong>
+        <div class="small">${escapeHtml(displayName)}</div>
+        <div class="small">lat ${escapeHtml(lat)}, lon ${escapeHtml(lon)}</div>
+      `;
+
+      btn.addEventListener('click', () => fillFormFromGeocode(item));
+
+      geocodeResults.appendChild(btn);
+    });
+
+    statusEl.textContent = 'Choisissez une ville dans la liste.';
+
+  } catch (error) {
+    statusEl.textContent = 'Erreur pendant le géocodage.';
+    resultEl.textContent = error.message;
+  }
+}
+
+function fillFormFromGeocode(item) {
+  const city =
+    item.address?.city ||
+    item.address?.town ||
+    item.address?.village ||
+    item.address?.municipality ||
+    item.name ||
+    document.getElementById('searchCity').value.trim();
+
+  const country = item.address?.country || '';
+  const province = guessProvince(country);
+
+  document.getElementById('cityName').value = city;
+  document.getElementById('latinName').value = suggestLatinName(city);
+
+  document.getElementById('province').value = province;
+  document.getElementById('modernCountry').value = country;
+
+  document.getElementById('lat').value = item.lat || '';
+  document.getElementById('lon').value = item.lon || '';
+
+  document.getElementById('aliasFr').value = city;
+  document.getElementById('aliasEn').value = getNamedetail(item, 'name:en') || city;
+  document.getElementById('aliasDe').value = getNamedetail(item, 'name:de') || city;
+  document.getElementById('aliasEs').value = getNamedetail(item, 'name:es') || city;
+  document.getElementById('aliasIt').value = getNamedetail(item, 'name:it') || city;
+
+keepOnlySelectedGeocodeButton(item);
+
+  statusEl.textContent = 'Formulaire rempli. Vérifiez surtout le nom antique / ORBIS.';
+
+}
+
+function getNamedetail(item, key) {
+  if (item.namedetails && item.namedetails[key]) {
+    return item.namedetails[key];
+  }
+
+  return '';
+}
+
+function keepOnlySelectedGeocodeButton(item) {
+  const displayName = item.display_name || '';
+  const lat = item.lat || '';
+  const lon = item.lon || '';
+
+  const city =
+    item.address?.city ||
+    item.address?.town ||
+    item.address?.village ||
+    item.address?.municipality ||
+    item.name ||
+    document.getElementById('searchCity').value.trim();
+
+  geocodeResults.innerHTML = '';
+
+  const selectedBox = document.createElement('div');
+  selectedBox.className = 'result-btn';
+  selectedBox.style.background = '#eef7ee';
+  selectedBox.style.borderColor = '#8abf8a';
+  selectedBox.style.cursor = 'default';
+
+  selectedBox.innerHTML = `
+    <strong>Ville sélectionnée : ${escapeHtml(city)}</strong>
+    <div class="small">${escapeHtml(displayName)}</div>
+    <div class="small">lat ${escapeHtml(lat)}, lon ${escapeHtml(lon)}</div>
+  `;
+
+  geocodeResults.appendChild(selectedBox);
+  geocodeResultsWrap.style.display = 'block';
+}
+
+function suggestLatinName(city) {
+  /*
+    Suggestion volontairement simple.
+    Pour les villes importantes, corrigez à la main :
+    Avignon -> Avenio
+    Carcassonne -> Carcaso
+    Perpignan/Roussillon -> Ruscino, etc.
+  */
+  const known = {
+    Avignon: 'Avenio',
+    Carcassonne: 'Carcaso',
+    Perpignan: 'Ruscino',
+    Paris: 'Lutetia',
+    Londres: 'Londinium',
+    London: 'Londinium',
+    Rome: 'Roma',
+    Marseille: 'Massilia',
+    Lyon: 'Lugdunum',
+    Arles: 'Arelate',
+    Orange: 'Arausio',
+    Nîmes: 'Nemausus',
+    Nimes: 'Nemausus',
+    Bordeaux: 'Burdigala',
+    Toulouse: 'Tolosa',
+    Narbonne: 'Narbo',
+    Cologne: 'Ara Agrippinensium'
+  };
+
+  if (known[city]) {
+    return known[city];
+  }
+
+  return city;
+}
+
+function guessProvince(country) {
+  return provinceByCountry[country] || '';
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const payload = {
+    city_name: document.getElementById('cityName').value.trim(),
+    latin_name: document.getElementById('latinName').value.trim(),
+    province: document.getElementById('province').value.trim(),
+    modern_country: document.getElementById('modernCountry').value.trim(),
+    lat: Number(document.getElementById('lat').value),
+    lon: Number(document.getElementById('lon').value),
+    rank: Number(document.getElementById('rank').value),
+    connections: Number(document.getElementById('connections').value),
+    km_per_day: Number(document.getElementById('kmPerDay').value),
+    aliases: {
+      fr: document.getElementById('aliasFr').value.trim(),
+      en: document.getElementById('aliasEn').value.trim(),
+      de: document.getElementById('aliasDe').value.trim(),
+      es: document.getElementById('aliasEs').value.trim(),
+      it: document.getElementById('aliasIt').value.trim()
+    }
+  };
+
+  if (!payload.latin_name) {
+    alert('Entrez un nom antique / ORBIS.');
+    return;
+  }
+
+  if (!Number.isFinite(payload.lat) || !Number.isFinite(payload.lon)) {
+    alert('Latitude / longitude invalides. Cliquez sur Go et choisissez une ville, ou entrez les coordonnées.');
+    return;
+  }
+
+  statusEl.textContent = 'Ajout en cours...';
+  resultEl.textContent = '';
+
+  try {
+    const response = await fetch('api/add-custom-city.php', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const text = await response.text();
+
+    let data;
+
+    try {
+      data = JSON.parse(text);
+    } catch (error) {
+      resultEl.textContent = text;
+      statusEl.textContent = 'Réponse non JSON.';
+      return;
+    }
+
+    resultEl.textContent = JSON.stringify(data, null, 2);
+
+    if (!response.ok || data.error) {
+      statusEl.textContent = 'Erreur.';
+    } else {
+      statusEl.textContent = 'Ville ajoutée.';
+    }
+
+  } catch (error) {
+    statusEl.textContent = 'Erreur réseau.';
+    resultEl.textContent = error.message;
+  }
+});
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,5 @@
+id,label,rank,x,y,cost,target,province,modern,custom
+
+60001,Béziers,70,3.2131307,43.3426562,0,0,Gallia,France,1
+60002,Avenio,70,4.8059012,43.9492493,0,0,Gallia,France,1
+60003,Montpellier,70,3.8767337,43.6112422,0,0,Gallia,France,1

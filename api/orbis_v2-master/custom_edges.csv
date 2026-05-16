@@ -1,0 +1,11 @@
+from_id,to_id,type,duration_days,distance_km,note
+
+60001,50264,road,0.592,23.67,auto-nearest
+60001,50269,road,2.69,107.62,auto-nearest
+60001,50040,road,3.007,120.27,auto-nearest
+60002,50037,road,0.522,20.88,auto-nearest
+60002,50040,road,0.813,32.5,auto-nearest
+60002,50269,road,0.946,37.86,auto-nearest
+60003,50269,road,1.16,46.4,auto-nearest
+60003,50040,road,1.524,60.95,auto-nearest
+60003,50264,road,2.112,84.49,auto-nearest

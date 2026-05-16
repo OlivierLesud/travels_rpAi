@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Test API ORBIS</title>
+  <style>
+    body {
+      font-family: system-ui, Arial, sans-serif;
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.4;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+    }
+
+    code {
+      background: #eee;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      align-items: end;
+      margin: 25px 0;
+      padding: 18px;
+      background: #f3f3f3;
+      border-radius: 10px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    input,
+    select,
+    button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px;
+      font-size: 15px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    #apiUrlPreview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      background: #fff;
+      color: #333;
+    }
+
+    .summary {
+      margin: 20px 0;
+      padding: 15px;
+      background: #eef7ee;
+      border-radius: 10px;
+    }
+
+    .error {
+      margin: 20px 0;
+      padding: 15px;
+      background: #ffecec;
+      color: #8a0000;
+      border-radius: 10px;
+    }
+
+    .muted {
+      color: #777;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f6f6f6;
+    }
+
+    pre {
+      margin-top: 20px;
+      padding: 15px;
+      background: #111;
+      color: #eee;
+      overflow: auto;
+      border-radius: 10px;
+      font-size: 13px;
+      max-height: 500px;
+      white-space: pre-wrap;
+    }
+
+    details {
+      margin-top: 12px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    @media (max-width: 850px) {
+      form {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<h1>Test API ORBIS</h1>
+
+<p class="muted">
+  Cette page appelle <code>api/orbis-route.php</code> et affiche le résultat sommairement.
+</p>
+
+<form id="routeForm">
+  <div>
+    <label for="from">Départ</label>
+    <input id="from" name="from" value="Rome">
+  </div>
+
+  <div>
+    <label for="to">Destination</label>
+    <input id="to" name="to" value="Arles">
+  </div>
+
+  <div>
+    <label for="month">Mois</label>
+    <select id="month" name="month">
+      <option value="1">Janvier</option>
+      <option value="2">Février</option>
+      <option value="3">Mars</option>
+      <option value="4">Avril</option>
+      <option value="5" selected>Mai</option>
+      <option value="6">Juin</option>
+      <option value="7">Juillet</option>
+      <option value="8">Août</option>
+      <option value="9">Septembre</option>
+      <option value="10">Octobre</option>
+      <option value="11">Novembre</option>
+      <option value="12">Décembre</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="mode">Mode</label>
+    <select id="mode" name="mode">
+      <option value="foot">À pied</option>
+      <option value="horse" selected>À cheval</option>
+      <option value="cart">Chariot</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="criterion">Critère</label>
+    <select id="criterion" name="criterion">
+      <option value="fastest" selected>Le plus rapide</option>
+      <option value="shortest">Le plus court</option>
+      <option value="cheapest">Le moins cher</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="lang">Langue</label>
+    <select id="lang" name="lang">
+      <option value="fr" selected>Français</option>
+      <option value="en">English</option>
+      <option value="de">Deutsch</option>
+      <option value="es">Español</option>
+      <option value="it">Italiano</option>
+    </select>
+  </div>
+
+  <div style="grid-column: 1 / -1;">
+    <button type="submit">Calculer l’itinéraire</button>
+  </div>
+
+  <div style="grid-column: 1 / -1;">
+    <label for="apiUrlPreview">URL appelée</label>
+    <input id="apiUrlPreview" type="text" readonly>
+  </div>
+</form>
+
+<div id="status" class="muted">En attente d’une requête.</div>
+
+<div id="summary"></div>
+
+<div id="steps"></div>
+
+<h2>JSON brut</h2>
+<pre id="rawJson">Aucun résultat pour l’instant.</pre>
+
+<script>
+const form = document.getElementById('routeForm');
+const statusEl = document.getElementById('status');
+const summaryEl = document.getElementById('summary');
+const stepsEl = document.getElementById('steps');
+const rawJsonEl = document.getElementById('rawJson');
+const apiUrlPreviewEl = document.getElementById('apiUrlPreview');
+
+function buildApiUrl() {
+  const params = new URLSearchParams({
+    from: document.getElementById('from').value.trim(),
+    to: document.getElementById('to').value.trim(),
+    month: document.getElementById('month').value,
+    mode: document.getElementById('mode').value,
+    criterion: document.getElementById('criterion').value,
+    lang: document.getElementById('lang').value
+  });
+
+  return 'https://www.lesudtest.com/tests_olivier/travels_rpAi/api/orbis-route.php?' + params.toString();
+}
+
+function updateApiUrlPreview() {
+  apiUrlPreviewEl.value = buildApiUrl();
+}
+
+['from', 'to', 'month', 'mode', 'criterion', 'lang'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', updateApiUrlPreview);
+  el.addEventListener('change', updateApiUrlPreview);
+});
+
+updateApiUrlPreview();
+
+form.addEventListener('submit', async function (event) {
+  event.preventDefault();
+
+  summaryEl.innerHTML = '';
+  stepsEl.innerHTML = '';
+  rawJsonEl.textContent = 'Chargement...';
+  statusEl.textContent = 'Calcul en cours...';
+
+  const apiUrl = buildApiUrl();
+  apiUrlPreviewEl.value = apiUrl;
+
+  try {
+    const response = await fetch(apiUrl);
+    const text = await response.text();
+
+    let data;
+
+    try {
+      data = JSON.parse(text);
+    } catch (jsonError) {
+      rawJsonEl.textContent = text;
+
+      summaryEl.innerHTML = `
+        <div class="error">
+          <strong>L’API n’a pas renvoyé du JSON.</strong><br><br>
+          URL appelée :<br>
+          <code>${escapeHtml(apiUrl)}</code><br><br>
+          Début de la réponse reçue :
+          <pre>${escapeHtml(text.slice(0, 2000))}</pre>
+        </div>
+      `;
+
+      statusEl.textContent = 'Réponse non-JSON.';
+      return;
+    }
+
+    rawJsonEl.textContent = JSON.stringify(data, null, 2);
+
+    if (!response.ok || data.error) {
+      displayError(data);
+      return;
+    }
+
+    displayResult(data);
+
+  } catch (error) {
+    summaryEl.innerHTML = `
+      <div class="error">
+        <strong>Erreur JavaScript / réseau :</strong><br>
+        ${escapeHtml(error.message)}
+      </div>
+    `;
+    rawJsonEl.textContent = error.stack || error.message;
+    statusEl.textContent = 'Erreur.';
+  }
+});
+
+function displayError(data) {
+  statusEl.textContent = 'Erreur API.';
+
+  let html = `
+    <div class="error">
+      <strong>${escapeHtml(data.error || 'Erreur inconnue')}</strong>
+  `;
+
+  if (data.from || data.to) {
+    html += `
+      <p>
+        De : ${escapeHtml(data.from?.label || data.from?.latin || '')}
+        →
+        À : ${escapeHtml(data.to?.label || data.to?.latin || '')}
+      </p>
+    `;
+  }
+
+  if (data.debug) {
+    html += `
+      <h3>Debug</h3>
+      <pre>${escapeHtml(JSON.stringify(data.debug, null, 2))}</pre>
+    `;
+  }
+
+  if (data.suggestions && Array.isArray(data.suggestions)) {
+    html += `<p>Suggestions :</p><ul>`;
+    for (const suggestion of data.suggestions) {
+      html += `
+        <li>
+          ${escapeHtml(suggestion.label || '')}
+          ${suggestion.province ? ' — ' + escapeHtml(suggestion.province) : ''}
+          ${suggestion.modern ? ' — ' + escapeHtml(suggestion.modern) : ''}
+        </li>
+      `;
+    }
+    html += `</ul>`;
+  }
+
+  html += `</div>`;
+
+  summaryEl.innerHTML = html;
+}
+
+function displayResult(data) {
+  statusEl.textContent = 'Itinéraire calculé.';
+
+  const fromLabel = data.from?.label || data.from?.latin || data.from || '';
+  const fromLatin = data.from?.latin || '';
+  const toLabel = data.to?.label || data.to?.latin || data.to || '';
+  const toLatin = data.to?.latin || '';
+  const totals = data.totals || {};
+
+  const distanceText =
+    totals.distance_km === null || totals.distance_km === undefined
+      ? 'non disponible'
+      : formatNumber(totals.distance_km, 1) + ' km';
+
+  summaryEl.innerHTML = `
+    <div class="summary">
+      <h2>Résumé</h2>
+      <p>
+        <strong>${escapeHtml(fromLabel)}</strong>
+        ${fromLatin && fromLatin !== fromLabel ? `<span class="muted">(${escapeHtml(fromLatin)})</span>` : ''}
+        →
+        <strong>${escapeHtml(toLabel)}</strong>
+        ${toLatin && toLatin !== toLabel ? `<span class="muted">(${escapeHtml(toLatin)})</span>` : ''}
+      </p>
+      <p>
+        Durée totale :
+        <strong>${formatNumber(totals.duration_days, 2)} jours</strong><br>
+        Distance totale :
+        <strong>${distanceText}</strong><br>
+        Critère :
+        <strong>${escapeHtml(data.criterion)}</strong><br>
+        Mode :
+        <strong>${escapeHtml(data.mode)}</strong><br>
+        Mois :
+        <strong>${escapeHtml(String(data.month))}</strong><br>
+        Langue :
+        <strong>${escapeHtml(data.lang || '')}</strong>
+      </p>
+      ${data.debug ? `
+        <details>
+          <summary>Debug</summary>
+          <pre>${escapeHtml(JSON.stringify(data.debug, null, 2))}</pre>
+        </details>
+      ` : ''}
+    </div>
+  `;
+
+  if (!Array.isArray(data.steps) || data.steps.length === 0) {
+    stepsEl.innerHTML = '<p>Aucune étape à afficher.</p>';
+    return;
+  }
+
+  let html = `
+    <h2>Étapes</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>De</th>
+          <th>À</th>
+          <th>Type</th>
+          <th>Durée</th>
+          <th>Poids</th>
+          <th>Segment</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  data.steps.forEach((step, index) => {
+    const fromName = step.from || step.from_latin || step.from_id || '';
+    const toName = step.to || step.to_latin || step.to_id || '';
+    const fromLatin = step.from_latin || '';
+    const toLatin = step.to_latin || '';
+
+    html += `
+      <tr>
+        <td>${index + 1}</td>
+        <td>
+          ${escapeHtml(fromName)}
+          ${fromLatin && fromLatin !== fromName ? `<br><span class="muted">${escapeHtml(fromLatin)}</span>` : ''}
+          ${step.from_id ? `<br><span class="muted">${escapeHtml(step.from_id)}</span>` : ''}
+        </td>
+        <td>
+          ${escapeHtml(toName)}
+          ${toLatin && toLatin !== toName ? `<br><span class="muted">${escapeHtml(toLatin)}</span>` : ''}
+          ${step.to_id ? `<br><span class="muted">${escapeHtml(step.to_id)}</span>` : ''}
+        </td>
+        <td>${escapeHtml(step.transport || '')}</td>
+        <td>${formatNumber(step.duration_days, 2)} j</td>
+        <td>${formatNumber(step.weight, 2)}</td>
+        <td>${escapeHtml(step.segment_id || '')}</td>
+      </tr>
+    `;
+  });
+
+  html += `
+      </tbody>
+    </table>
+  `;
+
+  stepsEl.innerHTML = html;
+}
+
+function formatNumber(value, decimals = 2) {
+  const number = Number(value);
+
+  if (!Number.isFinite(number)) {
+    return '—';
+  }
+
+  return number.toFixed(decimals);
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Debug ORBIS</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 30px;
+    }
+    pre {
+      background: #111;
+      color: #eee;
+      padding: 15px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Debug ORBIS</h1>
+
+<h2>sites.csv</h2>
+<pre id="sites">Chargement...</pre>
+
+<h2>sites_extended.csv</h2>
+<pre id="sitesExtended">Chargement...</pre>
+
+<h2>query2.json</h2>
+<pre id="query">Chargement...</pre>
+
+<script>
+async function loadText(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Impossible de charger ${url} : ${response.status}`);
+  }
+  return await response.text();
+}
+
+async function loadJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Impossible de charger ${url} : ${response.status}`);
+  }
+  return await response.json();
+}
+
+async function main() {
+  try {
+    const sitesText = await loadText('orbis_v2-master/sites.csv');
+    const sitesLines = sitesText.split(/\r?\n/).slice(0, 5).join('\n');
+    document.getElementById('sites').textContent = sitesLines;
+
+    const sitesExtendedText = await loadText('orbis_v2-master/sites_extended.csv');
+    const sitesExtendedLines = sitesExtendedText.split(/\r?\n/).slice(0, 5).join('\n');
+    document.getElementById('sitesExtended').textContent = sitesExtendedLines;
+
+    const queryData = await loadJson('orbis_v2-master/query2.json');
+
+    const debug = {
+      type: Array.isArray(queryData) ? 'array' : typeof queryData,
+      isArray: Array.isArray(queryData),
+      topLevelKeys: Array.isArray(queryData)
+        ? Object.keys(queryData[0] || {})
+        : Object.keys(queryData || {}),
+      firstItem: Array.isArray(queryData)
+        ? queryData[0]
+        : Object.fromEntries(Object.entries(queryData).slice(0, 5))
+    };
+
+    document.getElementById('query').textContent = JSON.stringify(debug, null, 2);
+
+  } catch (error) {
+    document.body.innerHTML += `<pre>${error.message}</pre>`;
+  }
+}
+
+main();
+</script>
+
+</body>
+</html>
